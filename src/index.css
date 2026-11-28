@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-canvas: #fafafa;
+  --bg-surface: #ffffff;
+  --border-hairline: #e5e5e5;
+  --text-primary: #18181b;
+  --text-muted: #52525b;
+  --grid-line: rgba(0, 0, 0, 0.025);
+}
+
+[data-theme="blueprint"] {
+  --bg-canvas: #0a192f;
+  --bg-surface: rgba(15, 37, 68, 0.75);
+  --border-hairline: rgba(147, 197, 253, 0.22);
+  --text-primary: #f0f6fc;
+  --text-muted: #93c5fd;
+  --grid-line: rgba(147, 197, 253, 0.07);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -9,9 +27,15 @@
   }
 
   body {
-    background-color: #fafafa;
-    color: #18181b;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     overflow-x: hidden;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  [data-theme="blueprint"] body {
+    background-color: #0a192f;
+    color: #f0f6fc;
   }
 }
 
@@ -19,16 +43,47 @@
   /* Subtle ambient grid pattern with 2.5% opacity */
   .grid-pattern {
     background-size: 32px 32px;
-    background-image: 
-      linear-gradient(to right, rgba(0, 0, 0, 0.025) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.025) 1px, transparent 1px);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  }
+
+  /* Dual-scale architectural blueprint grid */
+  .blueprint-grid {
+    background-color: #0a192f;
+    background-size: 28px 28px, 28px 28px, 112px 112px, 112px 112px;
+    background-image:
+      linear-gradient(to right, rgba(147, 197, 253, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(147, 197, 253, 0.06) 1px, transparent 1px),
+      linear-gradient(to right, rgba(147, 197, 253, 0.13) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(147, 197, 253, 0.13) 1px, transparent 1px);
+  }
+
+  /* 3D Flip Card utilities */
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .rotate-y-180 {
+    transform: rotateY(180deg);
   }
 
   /* Hide scrollbar for clean horizontal pill scrolling */
-  .no-scrollbar::-webkit-scrollbar {
+  .no-scrollbar::-webkit-scrollbar,
+  .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
-  .no-scrollbar {
+  .no-scrollbar,
+  .scrollbar-none {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }

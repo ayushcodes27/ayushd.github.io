@@ -1,3 +1,118 @@
+export type AccentKey = 'emerald' | 'violet' | 'sky' | 'amber' | 'indigo'
+
+export interface AccentTheme {
+  key: AccentKey
+  name: string
+  hex: string
+  hexLight: string
+  hexBorder: string
+  rgb: [number, number, number]
+  pillClass: string
+  textClass: string
+  borderActiveClass: string
+  bgSoftClass: string
+}
+
+export const ACCENT_THEMES: Record<AccentKey, AccentTheme> = {
+  emerald: {
+    key: 'emerald',
+    name: 'Emerald',
+    hex: '#10B981',
+    hexLight: 'rgba(16, 185, 129, 0.12)',
+    hexBorder: 'rgba(16, 185, 129, 0.4)',
+    rgb: [16, 185, 129],
+    pillClass: 'bg-emerald-50 border-emerald-200/80 text-emerald-700',
+    textClass: 'text-emerald-600',
+    borderActiveClass: 'border-emerald-500 bg-emerald-50/40',
+    bgSoftClass: 'bg-emerald-50/60',
+  },
+  violet: {
+    key: 'violet',
+    name: 'Violet',
+    hex: '#8B5CF6',
+    hexLight: 'rgba(139, 92, 246, 0.12)',
+    hexBorder: 'rgba(139, 92, 246, 0.4)',
+    rgb: [139, 92, 246],
+    pillClass: 'bg-violet-50 border-violet-200/80 text-violet-700',
+    textClass: 'text-violet-600',
+    borderActiveClass: 'border-violet-500 bg-violet-50/40',
+    bgSoftClass: 'bg-violet-50/60',
+  },
+  sky: {
+    key: 'sky',
+    name: 'Sky',
+    hex: '#0EA5E9',
+    hexLight: 'rgba(14, 165, 233, 0.12)',
+    hexBorder: 'rgba(14, 165, 233, 0.4)',
+    rgb: [14, 165, 233],
+    pillClass: 'bg-sky-50 border-sky-200/80 text-sky-700',
+    textClass: 'text-sky-600',
+    borderActiveClass: 'border-sky-500 bg-sky-50/40',
+    bgSoftClass: 'bg-sky-50/60',
+  },
+  amber: {
+    key: 'amber',
+    name: 'Amber',
+    hex: '#F59E0B',
+    hexLight: 'rgba(245, 158, 11, 0.12)',
+    hexBorder: 'rgba(245, 158, 11, 0.4)',
+    rgb: [245, 158, 11],
+    pillClass: 'bg-amber-50 border-amber-200/80 text-amber-700',
+    textClass: 'text-amber-600',
+    borderActiveClass: 'border-amber-500 bg-amber-50/40',
+    bgSoftClass: 'bg-amber-50/60',
+  },
+  indigo: {
+    key: 'indigo',
+    name: 'Indigo',
+    hex: '#6366F1',
+    hexLight: 'rgba(99, 102, 241, 0.12)',
+    hexBorder: 'rgba(99, 102, 241, 0.4)',
+    rgb: [99, 102, 241],
+    pillClass: 'bg-indigo-50 border-indigo-200/80 text-indigo-700',
+    textClass: 'text-indigo-600',
+    borderActiveClass: 'border-indigo-500 bg-indigo-50/40',
+    bgSoftClass: 'bg-indigo-50/60',
+  },
+}
+
+export type SpecVisualType =
+  | 'race-lock'
+  | 'outbox-cdc'
+  | 'balance-scale'
+  | 'dual-vision'
+  | 'cyclic-loop'
+  | 'sha-guard'
+  | 'stomp-fanout'
+  | 'version-lock'
+  | 'audio-wave'
+  | 'loom-threads'
+  | 'telemetry-bus'
+  | 'xgboost-gate'
+  | 'duckdb-vector'
+  | 'dbt-star'
+  | 'parquet-pack'
+
+export type ReadingMode = 'overview' | 'technical'
+
+export interface StageTiming {
+  step: string
+  label: string
+  duration: string
+  sharePct: number
+}
+
+export interface BeforeAfterMeta {
+  beforeTitle: string
+  beforeBadge: string
+  afterTitle: string
+  afterBadge: string
+  overviewBeforeTitle?: string
+  overviewBeforeBadge?: string
+  overviewAfterTitle?: string
+  overviewAfterBadge?: string
+}
+
 export interface Benchmark {
   label: string
   val: string
@@ -24,6 +139,8 @@ export interface LifecycleStep {
   title: string
   description: string
   tech: string
+  overviewTitle?: string
+  overviewDescription?: string
 }
 
 export interface Challenge {
@@ -36,11 +153,17 @@ export interface CaseStudyResult {
   value: string
   label: string
   detail?: string
+  sparkline?: number[]
 }
 
 export interface EngineeringSpec {
   title: string
+  subtitle?: string
   detail: string
+  visualType?: SpecVisualType
+  overviewTitle?: string
+  overviewSubtitle?: string
+  overviewDetail?: string
 }
 
 export interface ProjectItem {
@@ -50,6 +173,7 @@ export interface ProjectItem {
   tagline: string
   summary: string
   plainSummary?: string
+  technicalSummary?: string
   longDescription?: string
   category: string
   tag: string
@@ -59,13 +183,19 @@ export interface ProjectItem {
   yearStatus: string
   keyMetric: string
   corePattern: string
+  accent: AccentKey
 
-  // Plain-English Case Study Fields
+  // Plain-English & Overview Case Study Fields
   problemStatement?: string
   solutionStatement?: string
+  overviewProblem?: string
+  overviewSolution?: string
+  beforeAfter: BeforeAfterMeta
   resultsMetrics?: CaseStudyResult[]
   engineeringSpecs?: EngineeringSpec[]
+  stageTimings: StageTiming[]
   caseStudyConclusion?: string
+  overviewConclusion?: string
 
   // 01 / Problem & Constraints
   problemContext: string
@@ -107,30 +237,66 @@ export const projects: ProjectItem[] = [
     yearStatus: "Completed • 2026",
     keyMetric: "3,800 Tx/s Under Contention",
     corePattern: "Transactional Outbox + Saga",
+    accent: "emerald",
 
-    plainSummary: "A high-speed financial ledger engine that guarantees money is never double-spent or lost, even during sudden traffic spikes or partner bank network outages.",
+    plainSummary: "A high-speed payment ledger built so money is never double-spent, double-charged, or lost—even during rush-hour traffic spikes or partner bank outages.",
+    technicalSummary: "Event-driven financial ledger enforcing strict double-entry ACID accounting, Redis distributed locks, Outbox relay to Kafka, and automated Saga compensations at 3,800 Tx/s.",
     problemStatement: "High-concurrency transfers targeting the same wallet cause severe database row lock contention, connection pool exhaustion, and dual-write inconsistencies during network partitions.",
-    solutionStatement: "Enforces two-tier concurrency control via in-memory Redis locks ahead of an atomic PostgreSQL Transactional Outbox, with automated Saga compensation on downstream failure.",
+    solutionStatement: "Persists transactions alongside an Outbox record atomically in PostgreSQL, relays events via Kafka to a Saga consumer backed by Redis distributed locks and a Debit/Credit ledger.",
+    overviewProblem: "When hundreds of people send or withdraw from the same digital wallet at the exact same second, ordinary databases freeze up or accidentally let the same dollar be spent twice. If a partner bank drops offline mid-transfer, funds can even get stuck in limbo.",
+    overviewSolution: "Every transfer saves both the money move and a guaranteed receipt in one safe step, locks duplicate requests in ultra-fast memory, and automatically issues a clean refund if anything fails downstream.",
+    beforeAfter: {
+      beforeTitle: "Unchecked Row Locks & Dual-Write Split",
+      beforeBadge: "Deadlocks above 1,200 RPS",
+      afterTitle: "Atomic Outbox + Kafka + Redis Lock",
+      afterBadge: "3,800 Tx/s • Zero Double-Spends",
+      overviewBeforeTitle: "Clashing Requests & Lost Transfers",
+      overviewBeforeBadge: "System freezes during rush hour",
+      overviewAfterTitle: "Safe Receipt Queue & Auto-Refunds",
+      overviewAfterBadge: "3,800 Transfers/sec • Zero Mistakes",
+    },
     resultsMetrics: [
-      { value: "3,800 Tx/s", label: "Peak Throughput", detail: "3.3x vs DB locks" },
-      { value: "< 0.8ms", label: "Lock Latency", detail: "In-memory Redis" },
-      { value: "0", label: "Double-Spending", detail: "2.2M verified Tx" },
+      { value: "3,800 Tx/s", label: "Peak Throughput", detail: "3.3x vs DB locks", sparkline: [18, 28, 35, 52, 68, 82, 91, 98] },
+      { value: "< 0.8ms", label: "Lock Latency", detail: "In-memory Redis", sparkline: [88, 74, 58, 42, 30, 22, 16, 12] },
+      { value: "0", label: "Double-Spending", detail: "2.2M verified Tx", sparkline: [10, 10, 10, 10, 10, 10, 10, 10] },
     ],
     engineeringSpecs: [
       {
         title: "Two-Tier Concurrency Control",
-        detail: "Redisson distributed mutexes ahead of PostgreSQL @Version optimistic checks eliminate row-lock deadlocks and pool starvation at 3,800 RPS.",
+        subtitle: "Mutex races filtered in RAM",
+        detail: "Redis distributed lock + idempotency checks stop duplicate nonces before PostgreSQL ledger mutations execute at 3,800 RPS.",
+        overviewTitle: "Double-Spend Protection",
+        overviewSubtitle: "Instant duplicate filtering",
+        overviewDetail: "Even if a user taps Pay twice or a script hammers the same account, only the first valid request moves money—duplicates are safely blocked in under a millisecond.",
+        visualType: "race-lock",
       },
       {
-        title: "CDC Outbox & Saga Compensation",
-        detail: "Debezium log-based CDC tails the Postgres WAL into Kafka KRaft, dispatching automated Saga compensating refunds if partner banks fail.",
+        title: "Outbox Relay & Saga Compensation",
+        subtitle: "Reliable Postgres → Kafka publish",
+        detail: "Transactions and outbox rows commit atomically; the relay worker publishes to Kafka and the Saga consumer compensates if a bank leg fails.",
+        overviewTitle: "Unbreakable Transfer Queue",
+        overviewSubtitle: "Guaranteed delivery or auto-refund",
+        overviewDetail: "Money updates and notification messages are saved together like a sealed envelope, so a sudden network crash can never drop a transfer or leave accounts half-updated.",
+        visualType: "outbox-cdc",
       },
       {
-        title: "Append-Only Double-Entry Journal",
-        detail: "Strict DEBIT/CREDIT ledger records guarantee immutable auditability and prevent balance write-skew without blocking concurrent readers.",
+        title: "Append-Only Double-Entry Ledger",
+        subtitle: "Zero write-skew equilibrium",
+        detail: "Strict DEBIT/CREDIT journal records in PostgreSQL Ledger maintain complete mathematical auditability without mutating balance fields in place.",
+        overviewTitle: "Bank-Grade Audit Trail",
+        overviewSubtitle: "Every cent balanced automatically",
+        overviewDetail: "Instead of overwriting a single number, every transfer logs matching debit and credit receipts—just like formal accounting—so auditors can verify every cent.",
+        visualType: "balance-scale",
       },
     ],
-    caseStudyConclusion: "Designing LedgerFlow demonstrated how to handle high-concurrency financial operations without sacrificing throughput. Decoupling database transactions from external network calls eliminated connection pool starvation and proved that strict mathematical consistency can scale cleanly.",
+    stageTimings: [
+      { step: "01", label: "API + Outbox", duration: "1.1ms", sharePct: 30 },
+      { step: "02", label: "Relay + Kafka", duration: "1.2ms", sharePct: 26 },
+      { step: "03", label: "Saga + Redis", duration: "0.8ms", sharePct: 20 },
+      { step: "04", label: "Debit/Credit DB", duration: "1.0ms", sharePct: 24 },
+    ],
+    caseStudyConclusion: "Designing LedgerFlow demonstrated how to handle high-concurrency financial operations without sacrificing throughput. Pairing an atomic Outbox table with a Kafka Saga consumer and Redis locks kept database connection holds tiny while guaranteeing zero lost funds.",
+    overviewConclusion: "Building LedgerFlow reinforced that reliability in financial products comes from planning for failure upfront. Separating the fast check-in desk from background bank settlements lets thousands of transfers clear smoothly per second with complete accuracy.",
 
     problemContext: "Distributed payment systems that mutate account balance rows directly under concurrent traffic suffer from lock contention, deadlocks, and dual-write failures (e.g. database commits balance changes but Kafka publisher crashes, creating orphaned balance state). Traditional pessimistic row locking stalls database connection pools above 1,200 RPS.",
     constraints: [
@@ -144,27 +310,35 @@ export const projects: ProjectItem[] = [
     lifecycle: [
       {
         step: "01",
-        title: "Payment Ingress & Idempotency",
-        description: "Client submits transfer request with UUID idempotency key; Redis checks nonce uniqueness to prevent duplicate execution.",
-        tech: "Spring Boot 3 + Redis",
+        title: "Spring Boot API & Outbox Write",
+        overviewTitle: "1. Receive Request & Save Receipt",
+        description: "Client sends REST/JSON transfer; Spring Boot API commits the transaction and pending Outbox event together atomically in PostgreSQL.",
+        overviewDescription: "When a user initiates a transfer, the server writes both the payment record and an outgoing receipt note in one unbreakable save step.",
+        tech: "Spring Boot + Postgres Outbox",
       },
       {
         step: "02",
-        title: "Two-Tier Concurrency Lock",
-        description: "Redisson in-memory distributed mutex locks the source account, followed by PostgreSQL @Version optimistic concurrency verification.",
-        tech: "Redisson + JPA @Version",
+        title: "Outbox Relay & Apache Kafka",
+        overviewTitle: "2. Reliable Message Relay",
+        description: "Outbox Relay Worker polls pending PostgreSQL outbox events and publishes them reliably into partitioned Apache Kafka topics.",
+        overviewDescription: "A dedicated background worker picks up queued receipts and reliably forwards them onto the messaging highway without ever losing one.",
+        tech: "Outbox Relay + Kafka",
       },
       {
         step: "03",
-        title: "Atomic Ledger & Outbox Write",
-        description: "Inserts immutable DEBIT and CREDIT journal records and writes the event record into the outbox table within a single ACID transaction.",
-        tech: "PostgreSQL ACID Engine",
+        title: "Saga Consumer & Redis Lock",
+        overviewTitle: "3. Duplicate Check & Safe Lock",
+        description: "Saga Consumer acquires Redis distributed locks and verifies idempotency keys to reject duplicate replays before ledger updates.",
+        overviewDescription: "Before touching any wallet, a high-speed memory gate checks whether this exact payment was already processed to stop double charges.",
+        tech: "Saga Engine + Redis",
       },
       {
         step: "04",
-        title: "CDC Outbox Relay & Saga Dispatch",
-        description: "Debezium/Kafka CDC streams outbox events to downstream banks; Saga orchestrator executes compensating refunds if downstream partitions fail.",
-        tech: "Kafka KRaft + Saga Engine",
+        title: "PostgreSQL Debit/Credit Ledger",
+        overviewTitle: "4. Finalize Double-Entry Ledger",
+        description: "Writes immutable DEBIT and CREDIT journal rows to the PostgreSQL Ledger, or triggers compensating Saga refunds if a leg fails.",
+        overviewDescription: "Matching debit and credit entries are permanently recorded—or automatically reversed cleanly if a downstream bank fails.",
+        tech: "PostgreSQL Ledger",
       },
     ],
 
@@ -249,30 +423,66 @@ export const projects: ProjectItem[] = [
     yearStatus: "Completed • 2026",
     keyMetric: "99.2% Line-Item Accuracy",
     corePattern: "Dual-Reader LLM + Cyclic State Graph",
+    accent: "violet",
 
-    plainSummary: "An autonomous AI pipeline that reads messy, multi-currency invoices and automatically double-checks the math so no wrong payments ever slip through.",
-    problemStatement: "Traditional OCR breaks on borderless tables and multi-currency formats, while raw LLMs frequently hallucinate arithmetic totals and invent tax items.",
-    solutionStatement: "Pairs parallel dual-model vision extraction with deterministic Python math guards and cyclic LangGraph loops to guarantee 100% accurate financial disbursements.",
+    plainSummary: "An autonomous AI invoice pipeline that reads messy multi-currency bills, blocks duplicate uploads at $0 cost, and double-checks every math rule before approving payment.",
+    technicalSummary: "FastAPI + LangGraph StateGraph orchestrating pre-LLM SHA-256 gating, Gemini/GPT dual-observer consensus, Z-score forensic checks, 9 deterministic rules, and hash-chained Postgres audit logs.",
+    problemStatement: "Traditional OCR breaks on borderless tables and multi-currency formats, while single LLMs hallucinate arithmetic totals and lack forensic duplicate or fraud checks.",
+    solutionStatement: "Routes FastAPI uploads through a LangGraph StateGraph with pre-LLM SHA-256 deduplication, dual-observer extraction (Gemini + GPT-4o-mini), Z-score forensics, and human-in-the-loop checkpoints.",
+    overviewProblem: "Finance teams waste hours manually typing messy supplier invoices. Standard scanning tools trip over foreign layouts, and single AI tools occasionally misread a tax digit or process the same invoice twice.",
+    overviewSolution: "Automatically catches duplicate bills before spending any AI budget, uses two independent AI readers plus forensic fraud checks to verify every line item, and pauses for quick human approval only when something looks off.",
+    beforeAfter: {
+      beforeTitle: "Fragile OCR & Hallucinated Totals",
+      beforeBadge: "7.8% Math Discrepancy",
+      afterTitle: "Pre-LLM Hash + Dual Observer + Rules",
+      afterBadge: "99.2% Accuracy • 0 Math Errors",
+      overviewBeforeTitle: "Slow Manual Review & Scanning Errors",
+      overviewBeforeBadge: "Duplicates & misread tax totals",
+      overviewAfterTitle: "Two-AI Verification & Instant Checks",
+      overviewAfterBadge: "99.2% Accurate • $0 Duplicate Waste",
+    },
     resultsMetrics: [
-      { value: "99.2%", label: "Extraction Accuracy", detail: "1,200 receipts tested" },
-      { value: "2.4s", label: "Processing Speed", detail: "69% faster parallel" },
-      { value: "0", label: "Math Errors", detail: "Zero unflagged drift" },
+      { value: "99.2%", label: "Extraction Accuracy", detail: "1,200 receipts tested", sparkline: [62, 70, 78, 84, 91, 95, 98, 99] },
+      { value: "2.4s", label: "Processing Speed", detail: "69% faster parallel", sparkline: [90, 78, 62, 48, 38, 32, 29, 28] },
+      { value: "0", label: "Math Errors", detail: "Zero unflagged drift", sparkline: [12, 12, 12, 12, 12, 12, 12, 12] },
     ],
     engineeringSpecs: [
       {
-        title: "Dual-Reader Vision Consensus",
-        detail: "Spawns parallel extraction via Gemini 2.5 Flash and GPT-4o-mini to eliminate optical hallucination and normalize messy table geometry.",
+        title: "Dual-Observer Vision Consensus",
+        subtitle: "Gemini + GPT-4o-mini failover",
+        detail: "Primary Gemini Observer A extracts schema & tampering signals while GPT-4o-mini Observer B provides independent cross-verification and failover.",
+        overviewTitle: "Two Independent AI Readers",
+        overviewSubtitle: "Built-in cross-checking",
+        overviewDetail: "Just like having two accountants review a bill, two separate AI models read every invoice and compare notes—cutting down single-model mistakes dramatically.",
+        visualType: "dual-vision",
       },
       {
-        title: "Cyclic Self-Correction Loops",
-        detail: "LangGraph state machine intercepts failed assertions and triggers localized re-prompting on the exact erroneous token instead of restarting the document.",
+        title: "Cyclic Self-Correction & Risk Scoring",
+        subtitle: "LangGraph StateGraph (2 retries)",
+        detail: "LangGraph loops failed mathematical or Z-score forensic assertions back on the mismatched field (up to 2 retries) or pauses at a HITL checkpoint.",
+        overviewTitle: "Self-Correcting Verification Loop",
+        overviewSubtitle: "Automatic math & anomaly checks",
+        overviewDetail: "If tax or subtotals fail a rule—or look unusually inflated compared to past vendor bills—the pipeline automatically re-checks that exact number or flags it for review.",
+        visualType: "cyclic-loop",
       },
       {
-        title: "Deterministic Math & SHA-256 Audit",
-        detail: "Hardcoded Python rules enforce 9 strict compliance checks (subtotal, tax rates, PO match) and record approvals to an immutable cryptographic ledger.",
+        title: "Pre-LLM SHA-256 Gate & Audit Chain",
+        subtitle: "$0 dupes + 9 strict rules",
+        detail: "In-memory SHA-256 gate drops duplicate PDFs before LLM invocation; verified payouts hash-chain into PostgreSQL alongside 9 rule checks.",
+        overviewTitle: "Zero Duplicate Cost & Tamper Log",
+        overviewSubtitle: "Instant duplicate detection",
+        overviewDetail: "Identical invoices are caught in memory before any AI runs (saving API cost), and approved bills are locked into a tamper-evident audit history.",
+        visualType: "sha-guard",
       },
     ],
-    caseStudyConclusion: "Building DocAgent taught me that for mission-critical business workflows, generative AI works best when paired with deterministic code guardrails. Rather than asking an LLM to 'check its own math,' separating extraction from strict programmatic validation creates a system that finance teams can genuinely trust.",
+    stageTimings: [
+      { step: "01", label: "FastAPI + Gate", duration: "0.2s", sharePct: 12 },
+      { step: "02", label: "LangGraph", duration: "0.3s", sharePct: 16 },
+      { step: "03", label: "Obs A/B + Risk", duration: "1.6s", sharePct: 54 },
+      { step: "04", label: "Audit Persist", duration: "0.3s", sharePct: 18 },
+    ],
+    caseStudyConclusion: "Building DocAgent taught me that for mission-critical business workflows, generative AI works best when paired with deterministic code guardrails. Pre-LLM SHA-256 gating, dual-observer consensus, Z-score forensics, and strict Python math checks create a pipeline finance teams can genuinely trust.",
+    overviewConclusion: "DocAgent shows how AI can speed up back-office finance without giving up control. Combining automatic duplicate detection, strict calculator checks, and human review on flagged bills keeps accounts payable fast and mistake-free.",
 
     problemContext: "Traditional OCR engines fail when processing varied, unstructured international invoices with skewed scans, multi-line items, and multi-currency tax splits. Pure LLM extraction pipelines frequently hallucinate totals, invent tax items, or fail basic ledger balance equations.",
     constraints: [
@@ -286,27 +496,35 @@ export const projects: ProjectItem[] = [
     lifecycle: [
       {
         step: "01",
-        title: "Multimodal Normalization",
-        description: "FastAPI endpoint receives PDF/TIFF, normalizes resolution, and calculates SHA-256 checksum to prevent duplicate submissions.",
-        tech: "FastAPI + PyMuPDF",
+        title: "Streamlit / ERP → FastAPI Gateway",
+        overviewTitle: "1. Upload Invoice via Portal or API",
+        description: "Streamlit UI or external ERP webhooks hit FastAPI async endpoints (/process, /resume), normalizing uploads and initializing workflow state.",
+        overviewDescription: "Invoices arrive from either a clean web review dashboard or directly from the company's existing accounting software.",
+        tech: "Streamlit + FastAPI",
       },
       {
         step: "02",
-        title: "Parallel Dual-Reader Extraction",
-        description: "Spawns parallel extraction via Gemini 2.5 Flash for vision parsing and GPT-4o-mini as independent cross-verification anchor.",
-        tech: "LangGraph Engine",
+        title: "LangGraph StateGraph Orchestrator",
+        overviewTitle: "2. Automated Workflow Coordinator",
+        description: "Coordinates Pre-LLM SHA-256 gating ($0 duplicate cost), self-correction loops (2 retries), 9 business rules, 2-pillar risk scoring, and HITL checkpoints.",
+        overviewDescription: "A smart coordinator steers each invoice—blocking duplicate submissions instantly and routing tricky cases for extra checks or human sign-off.",
+        tech: "LangGraph StateGraph",
       },
       {
         step: "03",
-        title: "Cyclic Rule Compliance Check",
-        description: "Validates 9 hardcoded arithmetic rules (subtotal + tax = total, PO match); triggers localized corrective prompting loop if mismatch exceeds 0.01 tolerance.",
-        tech: "Deterministic Rule Engine",
+        title: "Dual-Observer Vision & Forensics",
+        overviewTitle: "3. Dual AI Reading & Fraud Check",
+        description: "Gemini Multimodal Vision (Obs A) cross-verifies against GPT-4o-mini (Obs B failover) while Z-score forensics inspect spend outliers and structuring.",
+        overviewDescription: "Two separate AI models read every detail, while statistical checks spot unusual pricing spikes, round-number red flags, or tampering.",
+        tech: "Gemini + GPT-4o-mini + Forensics",
       },
       {
         step: "04",
-        title: "Immutable Audit Logging",
-        description: "Writes verified schema to Postgres, computes cryptographic chained hash, and exports clean JSON to downstream ERP.",
-        tech: "PostgreSQL + Chained Ledger",
+        title: "SHA-256 Cache & Audit Postgres",
+        overviewTitle: "4. Save Verified Record & Audit Log",
+        description: "Pre-LLM deduplication registry stores SHA-256 hashes in memory while approved invoices and hash-chained audit trails persist in PostgreSQL.",
+        overviewDescription: "Verified invoices are permanently recorded with a tamper-proof history so finance auditors can trace every approved payment.",
+        tech: "SHA-256 Gate + PostgreSQL",
       },
     ],
 
@@ -391,30 +609,66 @@ export const projects: ProjectItem[] = [
     yearStatus: "Completed • 2026",
     keyMetric: "< 45ms WebSocket Sync",
     corePattern: "Bidirectional STOMP + Optimistic Concurrency",
+    accent: "sky",
 
-    plainSummary: "A real-time clinic queue system that synchronizes doctor consultation rooms and waiting lounge screens in under 45 milliseconds with zero booking collisions.",
+    plainSummary: "A real-time clinic queue system that keeps doctor consoles, reception desks, and waiting-room screens updated within milliseconds—with zero double bookings.",
+    technicalSummary: "Spring Boot JWT/RBAC gateway driving a Workflow/FSM Orchestration Engine backed by Redis locks, PostgreSQL optimistic locking, STOMP WebSockets, and ShedLock no-show sweeps.",
     problemStatement: "Outpatient clinics suffer from stale display queues and appointment collisions when multiple staff members call or book the same patient simultaneously over HTTP polling.",
-    solutionStatement: "Synchronizes doctor consoles and waiting displays via STOMP WebSockets in under 45ms, backed by JPA optimistic locking to prevent race hazards.",
+    solutionStatement: "Routes React/SPA actions through a JWT-secured Spring Boot Gateway into a Queue FSM & Optimistic Locking engine paired with Redis, Postgres, STOMP live broadcasts, and ShedLock sweeps.",
+    overviewProblem: "Busy clinics often end up with crowded waiting rooms where two receptionists accidentally book the same slot, or TV monitors lag behind while doctors wait on missing no-show patients.",
+    overviewSolution: "Connects doctors, receptionists, and lobby screens live in real time, estimates wait times automatically, clears missed appointments behind the scenes, and stops overlapping bookings cold.",
+    beforeAfter: {
+      beforeTitle: "Polling Storm & Slot Collisions",
+      beforeBadge: "1,420ms Lag • 48% CPU",
+      afterTitle: "Orchestration Engine + STOMP Live",
+      afterBadge: "34ms Sync • 0 Collisions",
+      overviewBeforeTitle: "Laggy Displays & Double-Booked Slots",
+      overviewBeforeBadge: "Manual refreshes & waiting confusion",
+      overviewAfterTitle: "Live Room Sync & Auto Wait Estimates",
+      overviewAfterBadge: "Instant updates • 0 booking clashes",
+    },
     resultsMetrics: [
-      { value: "< 45ms", label: "Sync Latency", detail: "Sub-50ms SLA" },
-      { value: "-78%", label: "Server CPU Load", detail: "Persistent sockets" },
-      { value: "0", label: "Booking Collisions", detail: "Optimistic @Version" },
+      { value: "< 45ms", label: "Sync Latency", detail: "Sub-50ms SLA", sparkline: [92, 80, 66, 48, 34, 24, 18, 14] },
+      { value: "-78%", label: "Server CPU Load", detail: "Persistent sockets", sparkline: [85, 72, 58, 44, 32, 26, 20, 18] },
+      { value: "0", label: "Booking Collisions", detail: "Optimistic @Version", sparkline: [12, 12, 12, 12, 12, 12, 12, 12] },
     ],
     engineeringSpecs: [
       {
-        title: "Bidirectional STOMP Broker",
-        detail: "WebSocket pub/sub architecture broadcasts delta updates to 1,000+ subscribed clients in 34ms, dropping network bandwidth by 85%.",
+        title: "WebSocket STOMP & Notifications",
+        subtitle: "Instant delta fan-out",
+        detail: "Spring STOMP broker pushes live Queue FSM transitions to 1,000+ waiting screens and triggers patient notifications in 34ms.",
+        overviewTitle: "Instant Screen & Patient Alerts",
+        overviewSubtitle: "Under 45ms live sync",
+        overviewDetail: "The moment a doctor calls the next patient, lobby TVs, reception desks, and notification alerts update together without anyone hitting refresh.",
+        visualType: "stomp-fanout",
       },
       {
-        title: "JPA @Version Optimistic Locking",
-        detail: "Automatic row version checking rejects conflicting doctor reservations instantly without holding expensive database row locks.",
+        title: "Redis Locks + JPA @Version Control",
+        subtitle: "Zero-collision scheduling",
+        detail: "Coordinates Redis lock coordination and PostgreSQL optimistic versioning inside the Workflow Runner so concurrent slot bookings never collide.",
+        overviewTitle: "Zero Double-Booking Guarantee",
+        overviewSubtitle: "Conflict-proof slot reservations",
+        overviewDetail: "If two receptionists click the exact same appointment time together, one succeeds cleanly and the other gets an instant notice before any clash happens.",
+        visualType: "version-lock",
       },
       {
-        title: "Web Audio Tone Synthesizer",
-        detail: "Synthesizes acoustic alert tones directly via client Web Audio API, eliminating 200ms audio file download latency on screen calls.",
+        title: "ShedLock No-Show Sweep & ETA",
+        subtitle: "Automated queue hygiene",
+        detail: "Cluster-safe ShedLock monitor automatically sweeps timed-out no-shows and recalculates live per-patient ETA metrics.",
+        overviewTitle: "Live Wait Times & No-Show Cleanup",
+        overviewSubtitle: "Smoother patient throughput",
+        overviewDetail: "Automatically predicts remaining wait times for arriving patients and clears missed slots across clinic servers so queues keep moving.",
+        visualType: "audio-wave",
       },
     ],
-    caseStudyConclusion: "ClinicFlow was built to solve a stressful real-world problem: hospital waiting room friction. I learned how to manage bidirectional WebSocket lifecycles gracefully on unstable Wi-Fi networks and how optimistic locking can eliminate database deadlocks without slowing down users.",
+    stageTimings: [
+      { step: "01", label: "SPA + JWT Gate", duration: "6ms", sharePct: 18 },
+      { step: "02", label: "FSM + ETA", duration: "5ms", sharePct: 16 },
+      { step: "03", label: "Redis + PG", duration: "9ms", sharePct: 26 },
+      { step: "04", label: "STOMP + Sweep", duration: "14ms", sharePct: 40 },
+    ],
+    caseStudyConclusion: "ClinicFlow was built to solve a stressful real-world problem: hospital waiting room friction. Unifying JWT role security, FSM orchestration, ShedLock background sweeps, and STOMP WebSockets eliminates stale lobbies while staying collision-free.",
+    overviewConclusion: "ClinicFlow turns chaotic waiting rooms into a calm, predictable experience. Doctors spend less time waiting on empty rooms, staff never double-book slots, and patients always see accurate live wait times.",
 
     problemContext: "High-traffic outpatient clinics experience severe operational friction when multiple receptionists and doctors attempt to book or call the same patient simultaneously. HTTP polling dashboards cause CPU spikes and stale display queues.",
     constraints: [
@@ -428,27 +682,35 @@ export const projects: ProjectItem[] = [
     lifecycle: [
       {
         step: "01",
-        title: "Doctor Call Action",
-        description: "Doctor workstation clicks 'Call Next' via secure STOMP destination /app/queue/call.",
-        tech: "React + STOMP Client",
+        title: "React SPA & Spring Boot Gateway",
+        overviewTitle: "1. Staff Check-In & Security Gate",
+        description: "React/Vite SPA and Swagger REST clients connect through the Spring Boot Gateway enforcing stateless JWT, RBAC across 4 portals, and CORS.",
+        overviewDescription: "Doctors, receptionists, and patients open tailored dashboards protected by role-based sign-in checks.",
+        tech: "React SPA + JWT Gateway",
       },
       {
         step: "02",
-        title: "Stateless JWT Verification",
-        description: "Spring Security interceptor extracts JWT claims, validating practitioner licensing and room authorization.",
-        tech: "Spring Security + JJWT",
+        title: "Orchestration Engine (FSM & ETA)",
+        overviewTitle: "2. Smart Queue & Wait-Time Engine",
+        description: "Core Workflow Runner drives the Queue Finite State Machine, Dynamic Slot Generator, Optimistic Locking, and real-time ETA Engine.",
+        overviewDescription: "The scheduling brain manages who is next, generates open time slots, and keeps estimated wait times up to date.",
+        tech: "Spring Orchestration Engine",
       },
       {
         step: "03",
-        title: "Optimistic Concurrency Lock",
-        description: "JPA executes UPDATE queue_entry SET status = 'IN_CONSULTATION', version = version + 1 WHERE id = ? AND version = ?.",
-        tech: "PostgreSQL @Version Lock",
+        title: "Redis Cache & PostgreSQL Persistence",
+        overviewTitle: "3. Conflict-Free Scheduling Storage",
+        description: "Acquires short-lived Redis coordination locks and persists versioned queue & appointment states atomically in PostgreSQL.",
+        overviewDescription: "Rapid checks prevent two people from claiming the same appointment slot while safely saving every clinic record.",
+        tech: "Redis + PostgreSQL",
       },
       {
         step: "04",
-        title: "Pub/Sub Real-Time Broadcast",
-        description: "Spring WebSocket message broker broadcasts refreshed queue payload to all subscribed waiting room screens in 34ms.",
-        tech: "Spring STOMP Broker",
+        title: "STOMP Live Broadcast & ShedLock Sweep",
+        overviewTitle: "4. Live Screens & No-Show Cleanup",
+        description: "Dispatches sub-45ms STOMP WebSocket updates and notification alerts while ShedLock periodically sweeps missed no-shows.",
+        overviewDescription: "Pushes live updates onto waiting room TVs, sends notifications, and automatically frees up abandoned appointment slots.",
+        tech: "STOMP WS + ShedLock",
       },
     ],
 
@@ -533,30 +795,66 @@ export const projects: ProjectItem[] = [
     yearStatus: "Completed • 2026",
     keyMetric: "p99 < 0.45ms Latency",
     corePattern: "Two-Tier Decoupled Reverse Proxy + ML",
+    accent: "amber",
 
-    plainSummary: "A high-throughput web proxy that stops malicious web scrapers and credential-stuffing bots in less than half a millisecond without bothering real users.",
+    plainSummary: "A fast, intelligent security shield that stops automated bots and price scrapers in under half a millisecond—so real shoppers never feel a slowdown or see annoying captchas.",
+    technicalSummary: "Two-tier anti-bot gateway: Spring Boot + Java 21 Loom Tier 1 fast-path (Redis Lua token bucket + 5m ban cache) decoupled from FastAPI XGBoost scoring, Kafka telemetry, and Grafana.",
     problemStatement: "Sophisticated scrapers bypass basic IP blocks using residential proxies, while running heavy inline ML inference inside web proxies kills traffic throughput.",
-    solutionStatement: "Decouples a sub-millisecond Java 21 edge proxy from behavioral ML inference via Kafka, silently dropping headless bot traffic while fast-pathing humans.",
+    solutionStatement: "Splits Tier 1 Java 21 Loom reverse proxy (forwarding clean shoppers in 0.42ms and enforcing a Redis fast-path ban list) from asynchronous Tier 2 FastAPI XGBoost scoring, Kafka logs, and Grafana metrics.",
+    overviewProblem: "Automated scraper bots disguise themselves like real shoppers to steal pricing data and overload online stores. Older security filters either fail to catch them or run heavy checks that slow down checkout for real paying customers.",
+    overviewSolution: "Uses a two-lane doorway: genuine customers breeze through at full speed, while a quiet background AI studies suspicious traffic patterns and blocks repeat scrapers automatically.",
+    beforeAfter: {
+      beforeTitle: "Inline ML Stalls & Proxy Bypass",
+      beforeBadge: "28.6ms GC Pauses",
+      afterTitle: "Tier 1 Loom Gateway + Tier 2 XGBoost",
+      afterBadge: "0.42ms p99 • 98.4% ROC-AUC",
+      overviewBeforeTitle: "Slow Page Loads & Aggressive Captchas",
+      overviewBeforeBadge: "Real shoppers blocked by mistake",
+      overviewAfterTitle: "Fast Human Lane + Quiet Bot Shield",
+      overviewAfterBadge: "98.4% Bot Accuracy • Zero Captcha Drag",
+    },
     resultsMetrics: [
-      { value: "0.42ms", label: "Gateway p99", detail: "Sub-ms fast-path" },
-      { value: "98.4%", label: "Detection Accuracy", detail: "XGBoost flags bots" },
-      { value: "< 0.12%", label: "False Positives", detail: "Zero user friction" },
+      { value: "0.42ms", label: "Gateway p99", detail: "Sub-ms fast-path", sparkline: [90, 74, 52, 36, 22, 16, 12, 10] },
+      { value: "98.4%", label: "Detection Accuracy", detail: "XGBoost flags bots", sparkline: [58, 66, 74, 82, 88, 94, 97, 98] },
+      { value: "< 0.12%", label: "False Positives", detail: "Zero user friction", sparkline: [32, 24, 18, 14, 10, 8, 6, 5] },
     ],
     engineeringSpecs: [
       {
-        title: "Project Loom Fast-Path Gateway",
-        detail: "Java 21 virtual threads execute atomic Redis Lua sliding-window rate checks in 0.35ms, sustaining 4,200 req/s on clean traffic.",
+        title: "Tier 1 Spring Boot + Loom Gateway",
+        subtitle: "0.42ms fast-path & ban list",
+        detail: "Java 21 virtual threads run atomic Redis 7 Lua token-bucket checks and fast-path ban lookups before forwarding clean traffic to upstream APIs.",
+        overviewTitle: "Instant Front-Door Screening",
+        overviewSubtitle: "Zero lag for real visitors",
+        overviewDetail: "Real browsers and mobile apps pass through a streamlined front gate in less than half a millisecond with zero noticeable delay.",
+        visualType: "loom-threads",
       },
       {
-        title: "Asynchronous Telemetry Stream",
-        detail: "Navigation entropy, mouse dynamics, and keystroke vectors are published asynchronously to Kafka KRaft, isolating proxy memory from ML inference.",
+        title: "Tier 2 XGBoost & 5-Min Redis Cache",
+        subtitle: "Prod 7-Feat + Shadow 8-Feat",
+        detail: "FastAPI ML service extracts Redis sliding-window telemetry, scores sessions with XGBoost (Prod + Shadow models), and caches bot probabilities.",
+        overviewTitle: "Smart Behavioral Bot Detector",
+        overviewSubtitle: "Spots disguised scrapers quickly",
+        overviewDetail: "Behind the scenes, an AI detector looks at browsing rhythm and speed anomalies to identify headless bots and cache their temporary block score.",
+        visualType: "xgboost-gate",
       },
       {
-        title: "Tier 2 XGBoost Bot Classification",
-        detail: "Decoupled FastAPI service scores session vectors and signals adaptive silent drops or CAPTCHA challenges with 98.4% ROC-AUC.",
+        title: "Kafka Telemetry & Grafana Metrics",
+        subtitle: "Async audit log + Prometheus",
+        detail: "Gateway streams async audit events into Apache Kafka while inference latency and threat telemetry feed real-time Prometheus & Grafana dashboards.",
+        overviewTitle: "Live Security Health Dashboards",
+        overviewSubtitle: "Full attack visibility",
+        overviewDetail: "Every blocked scraper attempt and response latency metric streams quietly to live monitoring boards without slowing down the store.",
+        visualType: "telemetry-bus",
       },
     ],
-    caseStudyConclusion: "SAGE proved that security and performance don't have to be mutually exclusive. By decoupling the latency-critical gateway from heavier behavioral intelligence via an asynchronous queue, the system delivers strong scraping protection without adding noticeable lag.",
+    stageTimings: [
+      { step: "01", label: "Tier 1 Loom", duration: "0.07ms", sharePct: 16 },
+      { step: "02", label: "Redis Fast-Path", duration: "0.35ms", sharePct: 40 },
+      { step: "03", label: "XGBoost Tier 2", duration: "4.2ms async", sharePct: 28 },
+      { step: "04", label: "Kafka + Grafana", duration: "0ms block", sharePct: 16 },
+    ],
+    caseStudyConclusion: "SAGE proved that edge security and sub-millisecond performance don't have to trade off. Separating Tier 1 Redis Lua/Loom forwarding from Tier 2 FastAPI XGBoost scoring and Kafka telemetry protects protected e-commerce APIs with <0.12% false positives.",
+    overviewConclusion: "SAGE protects revenue-critical websites without hurting customer conversion. Separating instant customer traffic from background AI bot detection eliminates sluggish pages and frustrating captchas alike.",
 
     problemContext: "Modern scrapers and automated credential-stuffing bots easily defeat brittle IP rate limits and user-agent heuristics using residential proxy networks. Performing heavy inline ML inference inside a web proxy kills throughput and causes JVM GC pauses.",
     constraints: [
@@ -570,27 +868,35 @@ export const projects: ProjectItem[] = [
     lifecycle: [
       {
         step: "01",
-        title: "Edge Traffic Ingress",
-        description: "Client requests hit Java 21 edge proxy; lightweight Project Loom virtual thread allocated per socket.",
-        tech: "Java 21 Project Loom",
+        title: "Tier 1 Spring Boot + Loom Gateway",
+        overviewTitle: "1. Front-Door Traffic Check",
+        description: "Automated scrapers and human shoppers hit Java 21 virtual threads running atomic Token-Bucket limits and a Redis fast-path ban list.",
+        overviewDescription: "Every incoming visitor enters the front gateway, where known bad scrapers are stopped immediately.",
+        tech: "Spring Boot + Java 21 Loom",
       },
       {
         step: "02",
-        title: "Tier 1 Token Bucket Gate",
-        description: "Executes atomic Redis Lua script checking sliding-window rate limits in 0.35ms; fast-paths clean traffic immediately.",
-        tech: "Redis Lua Token Bucket",
+        title: "Forward Allowed → Upstream App",
+        overviewTitle: "2. Fast-Lane for Real Shoppers",
+        description: "Clean human sessions clear Tier 1 in 0.42ms p99 and forward directly to the protected e-commerce web app with zero ML wait.",
+        overviewDescription: "Legitimate shoppers are passed straight through to the website at full speed without interruption.",
+        tech: "Direct Protected Upstream",
       },
       {
         step: "03",
-        title: "Asynchronous Telemetry Stream",
-        description: "Asynchronously publishes session macro-timing, mouse velocity, and navigation entropy vectors to Kafka KRaft topic.",
-        tech: "Kafka KRaft Event Bus",
+        title: "Tier 2 XGBoost + Redis 5m Cache",
+        overviewTitle: "3. Background AI Scoring",
+        description: "FastAPI ML service runs sliding-window XGBoost (Prod 7-Feat & Shadow 8-Feat) and caches bot probability back into Redis 7 for 5 minutes.",
+        overviewDescription: "An AI scoring engine examines suspicious session timing patterns in the background and saves a temporary block flag when it catches a bot.",
+        tech: "FastAPI XGBoost + Redis 7",
       },
       {
         step: "04",
-        title: "Tier 2 XGBoost Scoring & Mitigation",
-        description: "Python/FastAPI inference service scores session features against XGBoost model; dispatches adaptive CAPTCHA challenge or silent drop signal.",
-        tech: "FastAPI + XGBoost Engine",
+        title: "Kafka Audit & Prometheus / Grafana",
+        overviewTitle: "4. Live Logs & Threat Dashboards",
+        description: "Asynchronous Kafka telemetry stream records audit events and feeds inference latency & threat dashboards in Prometheus and Grafana.",
+        overviewDescription: "Logs every blocked attack and streams live traffic health graphs to the team's monitoring dashboard.",
+        tech: "Kafka + Prometheus + Grafana",
       },
     ],
 
@@ -675,30 +981,66 @@ export const projects: ProjectItem[] = [
     yearStatus: "Completed • 2026",
     keyMetric: "6.4M Records in 14.2s",
     corePattern: "Vectorized In-Process OLAP + dbt Marts",
+    accent: "indigo",
 
-    plainSummary: "A fast, lightweight data pipeline that crunches 6.4 million commercial flight records in seconds, delivering instant analytics without expensive cloud cluster fees.",
+    plainSummary: "An automated flight analytics pipeline that turns 6.4 million raw airline records into instant, interactive route dashboards—at $0 cluster cost.",
+    technicalSummary: "Airflow-orchestrated Docker pipeline loading 6.4M BTS CSVs via in-process DuckDB into PostgreSQL Staging, modeled into 5 dbt Core marts (12 tests), and published to Supabase & Next.js 15.",
     problemStatement: "Analyzing multi-million row datasets usually demands heavyweight Spark/EMR clusters with slow boot times and high monthly cloud bills.",
-    solutionStatement: "Leverages in-process vectorized DuckDB and dbt Core star schemas to crunch 6.4M records in 14 seconds on commodity hardware with zero cloud cluster costs.",
+    solutionStatement: "Orchestrates DuckDB in-process cleaning, PostgreSQL Staging, and 5 dbt Core dimensional marts (12 tests) inside Docker via Airflow, then publishes clean marts to Supabase and a Next.js 15 dashboard.",
+    overviewProblem: "Crunching millions of raw airline delay files typically requires expensive cloud supercomputers that take minutes to warm up and cost hundreds of dollars every month.",
+    overviewSolution: "Uses an automated modern workflow on a single lightweight machine to clean 6.4 million records, verify accuracy with 12 built-in quality checks, and power a sub-second analytics dashboard for free.",
+    beforeAfter: {
+      beforeTitle: "Heavy Spark Cluster & 12GB CSV OOM",
+      beforeBadge: "$280/mo • 4.8s Queries",
+      afterTitle: "Airflow + DuckDB + dbt → Supabase",
+      afterBadge: "$0/mo • 0.18s Queries",
+      overviewBeforeTitle: "Expensive Cloud Clusters & Slow Reports",
+      overviewBeforeBadge: "$280/mo cost • Minutes to run",
+      overviewAfterTitle: "Single-Machine Speed & Auto Checks",
+      overviewAfterBadge: "$0/mo infra • 0.18s Dashboard",
+    },
     resultsMetrics: [
-      { value: "6.4M", label: "Records Ingested", detail: "14.2s batch runtime" },
-      { value: "0.18s", label: "Query Speed", detail: "Sub-second OLAP" },
-      { value: "$0/mo", label: "Cluster Fees", detail: "In-process engine" },
+      { value: "6.4M", label: "Records Ingested", detail: "14.2s batch runtime", sparkline: [20, 34, 48, 64, 76, 86, 94, 100] },
+      { value: "0.18s", label: "Query Speed", detail: "Sub-second OLAP", sparkline: [94, 76, 56, 38, 24, 16, 12, 10] },
+      { value: "$0/mo", label: "Cluster Fees", detail: "In-process engine", sparkline: [85, 62, 40, 22, 10, 8, 8, 8] },
     ],
     engineeringSpecs: [
       {
-        title: "Vectorized Columnar Execution",
-        detail: "DuckDB executes C++ vectorized query kernels multithreaded across all CPU cores, processing 6.4M rows in 14.2s with zero JVM overhead.",
+        title: "DuckDB In-Process Ingestion",
+        subtitle: "6.4M BTS CSVs in 14.2s",
+        detail: "Orchestrated by Apache Airflow inside Docker, DuckDB cleans raw BTS TranStats CSVs using vectorized C++ kernels before bulk loading PostgreSQL Staging.",
+        overviewTitle: "High-Speed Local Data Crunch",
+        overviewSubtitle: "No expensive cloud clusters needed",
+        overviewDetail: "Processes over 6 million raw flight logs on a single machine in seconds, completely eliminating costly distributed server bills.",
+        visualType: "duckdb-vector",
       },
       {
         title: "dbt Core Dimensional Modeling",
-        detail: "Transforms raw flight logs into normalized star schemas (flights, carriers, delays) verified by 8 automated non-null and uniqueness assertions.",
+        subtitle: "5 Star Marts • 12 Tests",
+        detail: "Transforms PostgreSQL Staging tables into 5 clean dimensional star-schema marts validated by 12 automated freshness, non-null, and key assertions.",
+        overviewTitle: "12 Automated Data Quality Checks",
+        overviewSubtitle: "Clean, trustworthy flight metrics",
+        overviewDetail: "Automatically organizes tangled spreadsheets into 5 clear summary tables and verifies 12 quality rules so dashboards never show broken averages.",
+        visualType: "dbt-star",
       },
       {
-        title: "Zero-Copy Parquet Streaming",
-        detail: "Streaming Snappy-compressed Parquet directly into columnar memory buffers drops RAM usage from 12GB+ down to 620MB peak.",
+        title: "Supabase Cloud DW → Next.js 15",
+        subtitle: "publish_marts.py • 0.18s KPIs",
+        detail: "Syncs verified dimensional marts via publish_marts.py into Supabase managed cloud PostgreSQL, serving Next.js 15 route & delay dashboards.",
+        overviewTitle: "Instant Cloud Dashboard Publishing",
+        overviewSubtitle: "Live KPIs in under 0.2 seconds",
+        overviewDetail: "Automatically publishes verified tables to the cloud analytics app so teams can slice airline delays and routes instantaneously.",
+        visualType: "parquet-pack",
       },
     ],
-    caseStudyConclusion: "Aviate demonstrates that modern columnar databases have changed data engineering. For datasets under 100 gigabytes, an optimized single-node vectorized engine easily outpaces distributed Spark clusters in both speed and developer simplicity—while eliminating cloud operational bills.",
+    stageTimings: [
+      { step: "01", label: "Airflow + BTS", duration: "1.8s", sharePct: 14 },
+      { step: "02", label: "DuckDB Clean", duration: "6.8s", sharePct: 46 },
+      { step: "03", label: "PG + dbt 12✓", duration: "4.6s", sharePct: 32 },
+      { step: "04", label: "Supabase UI", duration: "0.18s", sharePct: 8 },
+    ],
+    caseStudyConclusion: "Aviate demonstrates that modern vectorized engines have reshaped mid-scale data engineering. Pairing Airflow orchestration with in-process DuckDB, PostgreSQL Staging, 5 dbt Core marts, and Supabase delivers sub-240ms cloud analytics at zero cluster overhead.",
+    overviewConclusion: "Aviate proves that you don't need giant cloud budgets to run analytics on millions of rows. Automated orchestration and built-in data tests keep flight performance reports fast, reliable, and practically free to host.",
 
     problemContext: "Analyzing multi-million row historical airline datasets typically requires expensive, heavyweight distributed clusters (Spark/EMR) that suffer from executor spin-up latency and high cloud operational bills ($300+/mo for simple batch jobs).",
     constraints: [
@@ -712,27 +1054,35 @@ export const projects: ProjectItem[] = [
     lifecycle: [
       {
         step: "01",
-        title: "Bulk Parquet Extraction",
-        description: "Ingests 6.4M Bureau of Transportation Statistics records from cloud storage directly into vectorized buffer.",
-        tech: "Airflow DAG + Parquet",
+        title: "BTS Source & Airflow Trigger",
+        overviewTitle: "1. Collect Raw Flight Files",
+        description: "Apache Airflow DAG orchestrates raw batch extraction from 6.4M BTS TranStats flight CSVs into the containerized Docker pipeline.",
+        overviewDescription: "Automatically pulls 6.4 million official flight records on schedule with zero manual file handling.",
+        tech: "BTS CSVs + Apache Airflow",
       },
       {
         step: "02",
-        title: "Vectorized In-Process Transformation",
-        description: "DuckDB engine performs columnar filtering, date normalization, and airport code type-casting utilizing all CPU cores.",
-        tech: "DuckDB C++ Core Engine",
+        title: "DuckDB In-Process Cleaning",
+        overviewTitle: "2. Clean & Crunch in One Step",
+        description: "DuckDB cleans and normalizes dates, carriers, and missing fields in-process across all CPU cores, then bulk loads PostgreSQL Staging.",
+        overviewDescription: "Cleans messy timestamps, airport codes, and missing entries rapidly on a single machine before staging.",
+        tech: "DuckDB → PostgreSQL Staging",
       },
       {
         step: "03",
-        title: "dbt Core Dimensional Modeling",
-        description: "Builds star-schema data marts (flights, carriers, delays) and runs 8 automated data freshness and non-null tests.",
-        tech: "dbt Core Assertions",
+        title: "dbt Core (5 Marts • 12 Tests)",
+        overviewTitle: "3. Organize & Verify Quality",
+        description: "Airflow triggers dbt Core to transform PostgreSQL Staging tables into 5 dimensional star marts validated by 12 automated data quality tests.",
+        overviewDescription: "Reshapes data into 5 clear summary tables and runs 12 automated safety checks so no broken metrics reach the UI.",
+        tech: "dbt Core (5 Marts • 12 Tests)",
       },
       {
         step: "04",
-        title: "Sub-Second Analytical Serving",
-        description: "Publishes aggregated marts to Supabase PostgreSQL, powering real-time analytical dashboards with sub-240ms p95 query latency.",
-        tech: "Supabase + Next.js",
+        title: "Supabase DW → Next.js 15 Dashboard",
+        overviewTitle: "4. Publish Fast Cloud Dashboards",
+        description: "publish_marts.py syncs verified marts to Supabase Cloud DW, serving sub-second KPIs, carrier routes, and delay analytics to Next.js 15.",
+        overviewDescription: "Pushes the verified metrics to the cloud so airline route and delay charts load in a fraction of a second.",
+        tech: "Supabase + Next.js 15",
       },
     ],
 
