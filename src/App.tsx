@@ -1,19 +1,20 @@
 import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, LayoutGroup } from 'framer-motion'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
-import SkillsGlobe from './components/SkillsGlobe'
 import Projects from './components/Projects'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import ProjectSubpage from './components/ProjectSubpage'
 import CommandPalette from './components/CommandPalette'
 import NotFound from './components/NotFound'
+import { ThemeProvider, useTheme } from './context/ThemeContext'
 import { projects } from './data/projects'
 
-export default function App() {
+function AppContent() {
+  const { isBlueprint } = useTheme()
   const [currentPath, setCurrentPath] = useState<string>(
     typeof window !== 'undefined' ? window.location.pathname || window.location.hash : '/'
   )
@@ -82,11 +83,6 @@ export default function App() {
         const slug = currentSlug.toLowerCase()
         if (p.slug.toLowerCase() === slug || p.id.toLowerCase() === slug) return true
         if (p.slug.toLowerCase().includes(slug) || slug.includes(p.slug.toLowerCase())) return true
-        if (slug === 'ledgerflow' && p.slug.includes('ledgerflow')) return true
-        if (slug === 'docagent' && p.slug.includes('docagent')) return true
-        if (slug === 'clinicflow' && p.slug.includes('clinicflow')) return true
-        if (slug === 'sage' && p.slug.includes('sage')) return true
-        if (slug === 'aviate' && p.slug.includes('aviate')) return true
         return false
       })
     : null
@@ -106,47 +102,55 @@ export default function App() {
     )
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-zinc-900 font-sans selection:bg-zinc-900 selection:text-white relative">
-      <AnimatePresence mode="wait">
-        {isInvalidRoute ? (
-          <motion.div
-            key="not-found"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
-          >
-            <NotFound onBackHome={handleBackToOverview} />
-          </motion.div>
-        ) : activeSubpageProject ? (
-          <motion.div
-            key={`subpage-${activeSubpageProject.slug}`}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
-          >
-            <ProjectSubpage project={activeSubpageProject} onBack={handleBackToOverview} />
-            <Footer />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="overview"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
-          >
-            <Navbar />
-            <main className="relative">
-              <Hero />
-              <Projects />
-              <Contact />
-            </main>
-            <Footer />
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div
+      className={`min-h-screen font-sans relative transition-colors duration-300 ${
+        isBlueprint
+          ? 'bg-[#0A192F] text-[#F0F6FC] blueprint-grid selection:bg-sky-400 selection:text-[#0A192F]'
+          : 'bg-[#fafafa] text-zinc-900 selection:bg-zinc-900 selection:text-white'
+      }`}
+    >
+      <LayoutGroup>
+        <AnimatePresence mode="popLayout">
+          {isInvalidRoute ? (
+            <motion.div
+              key="not-found"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+            >
+              <NotFound onBackHome={handleBackToOverview} />
+            </motion.div>
+          ) : activeSubpageProject ? (
+            <motion.div
+              key={`subpage-${activeSubpageProject.slug}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+            >
+              <ProjectSubpage project={activeSubpageProject} onBack={handleBackToOverview} />
+              <Footer />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="overview"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+            >
+              <Navbar />
+              <main className="relative">
+                <Hero />
+                <Projects />
+                <Contact />
+              </main>
+              <Footer />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </LayoutGroup>
 
       {/* Global Command Palette modal */}
       <CommandPalette
@@ -154,5 +158,13 @@ export default function App() {
         onClose={() => setIsPaletteOpen(false)}
       />
     </div>
+  )
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
   )
 }
